@@ -1,0 +1,62 @@
+
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#080610"/>
+      <stop offset="55%" stop-color="#120b22"/>
+      <stop offset="100%" stop-color="#090711"/>
+    </linearGradient>
+    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d8b4fe"/>
+      <stop offset="55%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0%" stop-color="#9333ea" stop-opacity=".28"/>
+      <stop offset="100%" stop-color="#9333ea" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="360" rx="24" fill="url(#bg)"/>
+  <ellipse cx="920" cy="170" rx="300" ry="230" fill="url(#glow)"/>
+
+  <g fill="none" stroke="#a855f7" opacity=".17">
+    <circle cx="920" cy="175" r="130" stroke-width="1"/>
+    <ellipse cx="920" cy="175" rx="205" ry="75" transform="rotate(-28 920 175)" stroke-width="1.2"/>
+    <ellipse cx="920" cy="175" rx="205" ry="75" transform="rotate(35 920 175)" stroke-width="1.2"/>
+  </g>
+
+  <g transform="translate(920 175)" filter="url(#softGlow)">
+    <path d="M0 -82 C-22 -48 -64 -10 -64 30 A64 64 0 0 0 64 30 C64 -10 22 -48 0 -82Z"
+          fill="#170e29" stroke="url(#purple)" stroke-width="2.5"/>
+    <path d="M-42 14 H-23 L-12 -1 L0 31 L14 7 L25 14 H43"
+          fill="none" stroke="#ead9ff" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <circle cx="1080" cy="91" r="4" fill="#c084fc"/>
+  <circle cx="760" cy="245" r="3" fill="#a855f7"/>
+
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="90" y="105" fill="#c084fc" font-size="14" letter-spacing="5" font-weight="bold">
+      DIGITAL INNOVATION STUDIO
+    </text>
+    <text x="86" y="190" fill="#ffffff" font-size="76" font-weight="bold" letter-spacing="3">
+      TEARFLOW
+    </text>
+    <rect x="91" y="218" width="65" height="3" rx="2" fill="url(#purple)"/>
+    <text x="90" y="265" fill="#d8cde8" font-size="21" letter-spacing="1.5">
+      TURNING IDEAS INTO DIGITAL REALITY.
+    </text>
+    <text x="90" y="315" fill="#8b7b9e" font-size="12" letter-spacing="3">
+      THINK BEYOND. BUILD BETTER. FLOW FORWARD.
+    </text>
+  </g>
+</svg>

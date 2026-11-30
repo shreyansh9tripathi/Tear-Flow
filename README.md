@@ -1,3 +1,10 @@
+
+<div align="center">
+  <img src="./public/tearflow-banner.svg" width="100%" alt="TearFlow - Digital Innovation Studio" />
+</div>
+
+---
+
 <div align="center">
 
 <table width="100%" bgcolor="#100B18">
