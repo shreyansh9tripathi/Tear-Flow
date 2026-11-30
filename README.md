@@ -1,16 +1,55 @@
-# React + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+<div align="center">
 
-Currently, two official plugins are available:
+# TEARFLOW
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### Turning Ideas Into Digital Reality.
 
-## React Compiler
+Digital Innovation · Software · Automation · AI
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 
-## Expanding the Oxlint configuration
+</div>
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+---
+
+## About TearFlow
+
+TearFlow is a digital innovation studio focused on building impactful digital experiences through modern web development, custom software, business automation, and AI-powered technologies.
+
+**Our mission:** Transforming ambitious ideas into meaningful technology.
+
+---
+
+## Our Services
+
+- Web Development
+- Custom Software
+- Business Automation
+- AI Solutions
+
+---
+
+## Technology Stack
+
+- React.js
+- Vite
+- JavaScript
+- CSS3
+- Node.js (Backend development)
+
+---
+
+## Project Status
+
+Currently in Development 🚀
+
+---
+
+<div align="center">
+
+**TEARFLOW — Turning Ideas Into Digital Reality.**
+
+</div>
