@@ -13,17 +13,6 @@
 
 <br/>
 
-# <font color="#C9A1FF">◈ TEARFLOW</font>
-
-### <font color="#B58AEF">TURNING IDEAS INTO DIGITAL REALITY.</font>
-
-<font color="#B6A7C8">A DIGITAL INNOVATION STUDIO</font>
-
-<br/>
-
-<font color="#E0D0F5">Creative Thinking · Smart Technology · Meaningful Solutions</font>
-
-<br/><br/>
 
 <img src="https://img.shields.io/badge/DIGITAL_INNOVATION-6D28D9?style=for-the-badge" />
 <img src="https://img.shields.io/badge/WEB_DEVELOPMENT-321B50?style=for-the-badge" />
