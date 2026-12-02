@@ -7509,16 +7509,22 @@ body {
 
 /* Sidebar */
 
+/* Admin Sidebar */
+
 .tf-admin-sidebar {
   position: sticky;
   top: 0;
   height: 100vh;
+  width: 260px;
+  min-width: 260px;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   padding: 25px 16px;
   border-right: 1px solid #ffffff12;
   background: #18161d;
   z-index: 20;
+  box-sizing: border-box;
 }
 
 .tf-admin-brand {
@@ -7646,13 +7652,20 @@ body {
 
 .tf-admin-sidebar-bottom {
   margin-top: auto;
+  padding: 15px 0 0;
+  flex-shrink: 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .tf-admin-help {
-  padding: 15px;
+  padding: 12px;
   border: 1px solid #a78bfa20;
   border-radius: 10px;
   background: linear-gradient(140deg, #2a2333, #1c1921);
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .tf-admin-help > span {
@@ -7661,6 +7674,21 @@ body {
   color: #b49bd8;
   font-size: 1.2rem;
 }
+
+.tf-admin-help p {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.tf-admin-help a {
+  display: inline-block;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+
 
 .tf-admin-help strong {
   font-size: 0.75rem;
@@ -8513,4 +8541,221 @@ body {
   to {
     stroke-dashoffset: 0;
   }
+}
+
+/* =================================
+   TEARFLOW - BRAND MEANING SECTION
+================================= */
+
+.tf-tearflow-meaning,
+.tf-about-team {
+  padding: 75px 0;
+  border-top: 1px solid rgba(177, 138, 255, 0.12);
+}
+
+.tf-meaning-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.tf-meaning-card {
+  position: relative;
+  padding: 32px;
+  min-height: 210px;
+  overflow: hidden;
+  border: 1px solid rgba(177, 138, 255, 0.16);
+  border-radius: 18px;
+  background: linear-gradient(145deg, #1c1725, #100d16);
+  transition: 0.3s ease;
+}
+
+.tf-meaning-card:hover {
+  transform: translateY(-5px);
+  border-color: #8d65b4;
+}
+
+.tf-meaning-highlight {
+  background:
+    radial-gradient(ellipse at 90% 0%, #7541a533, transparent 65%),
+    linear-gradient(145deg, #21182c, #100d16);
+  border-color: #8d65b455;
+}
+
+.tf-meaning-symbol {
+  color: #b18aff;
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+}
+
+.tf-meaning-card h3 {
+  margin-top: 30px;
+  color: #eee5f5;
+  font-size: 1.3rem;
+}
+
+.tf-meaning-card p {
+  margin-top: 12px;
+  color: #a79dae;
+  font-size: 0.88rem;
+  line-height: 1.9;
+}
+
+.tf-meaning-footer {
+  margin-top: 25px;
+  padding: 35px;
+  text-align: center;
+  border: 1px solid #6e4a8b55;
+  border-radius: 18px;
+  background: radial-gradient(
+    ellipse at center,
+    #7541a522,
+    #100d16 75%
+  );
+}
+
+.tf-meaning-footer h3 {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+
+.tf-meaning-footer p {
+  max-width: 600px;
+  margin: 13px auto;
+  color: #a79dae;
+  line-height: 1.8;
+}
+
+.tf-meaning-footer > span {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* OUR TEAM */
+
+.tf-team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+}
+
+.tf-team-card {
+  padding: 25px 20px;
+  min-height: 145px;
+  border: 1px solid rgba(177, 138, 255, 0.15);
+  border-radius: 15px;
+  background: linear-gradient(145deg, #1c1725, #100d16);
+  transition: 0.3s ease;
+}
+
+.tf-team-card:hover {
+  transform: translateY(-5px);
+  border-color: #8d65b4;
+}
+
+.tf-team-number {
+  color: #a77ae0;
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+}
+
+.tf-team-card h3 {
+  margin-top: 25px;
+  color: #eee5f5;
+  font-size: 1rem;
+}
+
+.tf-team-card p {
+  margin-top: 7px;
+  color: #9d94a8;
+  font-size: 0.78rem;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .tf-team-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .tf-tearflow-meaning,
+  .tf-about-team {
+    padding: 50px 0;
+  }
+
+  .tf-meaning-grid,
+  .tf-team-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tf-meaning-card,
+  .tf-meaning-footer {
+    padding: 24px;
+  }
+}
+/* FIX: Admin Dashboard Layout */
+
+.tf-admin {
+  display: grid !important;
+  grid-template-columns: 260px minmax(0, 1fr) !important;
+  min-height: 100vh;
+  width: 100%;
+}
+
+
+.tf-admin-sidebar {
+  display: flex !important;
+  flex-direction: column;
+  width: 260px;
+  min-width: 260px;
+  grid-column: 1;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+
+.tf-admin-main {
+  grid-column: 2;
+  min-width: 0;
+}
+
+/* Admin Login - Exact Center Fix */
+
+.tf-admin-login-page {
+  position: relative !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-height: 100vh !important;
+  margin: 0 !important;
+  padding: 40px 20px !important;
+  box-sizing: border-box !important;
+  background: #121115 !important;
+}
+
+.tf-admin-login-page > .tf-admin-content {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 440px !important;
+  margin: auto !important;
+  padding: 0 !important;
+}
+
+.tf-admin-login-page .tf-admin-section-intro {
+  text-align: center !important;
+  margin-bottom: 25px !important;
+}
+
+.tf-admin-login-page .tf-admin-panel {
+  width: 100% !important;
+  max-width: 440px !important;
+  margin: 0 auto !important;
+  box-sizing: border-box !important;
 }

@@ -8,6 +8,7 @@ const menuItems = [
   { label: "Enquiries", icon: "✉", id: "enquiries" },
   { label: "Blog Posts", icon: "▤", id: "blog" },
   { label: "Settings", icon: "⚙", id: "settings" },
+ { label: "Add Client", icon: "+", id: "clients" },
 ];
 
 const demoProjects = [
@@ -341,6 +342,40 @@ function AdminDashboard() {
             </div>
           </div>
         )}
+        {activeMenu === "clients" && (
+  <div className="tf-admin-content">
+    <div className="tf-admin-section-intro">
+      <span className="tf-admin-eyebrow">CLIENT MANAGEMENT</span>
+      <h2>Our <span>customers.</span></h2>
+      <p>Manage your customers and maintain their project records.</p>
+    </div>
+
+    <div className="tf-admin-panel">
+      <div className="tf-admin-panel-heading">
+        <div>
+          <h3>Customer directory</h3>
+          <p>Manage your client relationships.</p>
+        </div>
+
+       <Link
+  to="/admin/clients/add"
+  className="tf-admin-primary-btn"
+>
+  + Add Client
+</Link>
+      </div>
+
+      <div className="tf-admin-empty">
+        <div>♙</div>
+        <h3>No customers added yet</h3>
+        <p>
+          Start building your customer directory by adding
+          your first client.
+        </p>
+      </div>
+    </div>
+  </div>
+)}
 
         {activeMenu === "blog" && (
           <div className="tf-admin-content">

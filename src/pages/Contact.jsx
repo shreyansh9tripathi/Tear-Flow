@@ -26,7 +26,7 @@ function Contact() {
     );
 
     window.location.href =
-      `mailto:YOUR_EMAIL@example.com?subject=${mailSubject}&body=${mailBody}`;
+      `mailto:team.tearflow@gmail.com?subject=${mailSubject}&body=${mailBody}`;
 
     setSubmitted(true);
   }
@@ -86,7 +86,9 @@ function Contact() {
               <div className="tf-contact-info-icon">✉</div>
               <div>
                 <small>EMAIL US</small>
-                <p>YOUR_EMAIL@example.com</p>
+                <a href="mailto:team.tearflow@gmail.com">
+                  team.tearflow@gmail.com
+                </a>
               </div>
             </div>
 
