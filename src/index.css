@@ -8911,3 +8911,86 @@ body {
   margin: 0 auto !important;
   box-sizing: border-box !important;
 }
+
+.admin-login {
+  width: min(100%, 440px);
+  margin: 0 auto;
+  padding: 36px 20px 48px;
+}
+
+.admin-login form {
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid rgba(177, 138, 255, 0.2);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(35, 25, 47, 0.82), rgba(16, 13, 22, 0.96));
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+}
+
+.admin-login h2 {
+  margin-bottom: 4px;
+  font-size: 1.5rem;
+}
+
+.admin-login input {
+  min-height: 42px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.admin-login button {
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid rgba(177, 138, 255, 0.35);
+  border-radius: 8px;
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-login button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+@media (max-width: 480px) {
+  .admin-login {
+    padding: 24px 16px 36px;
+  }
+
+  .admin-login form {
+    padding: 20px;
+  }
+}
+
+.tf-route-transition {
+  width: 100%;
+  overflow-x: clip;
+  animation: tf-route-slide-in 0.32s ease-out;
+}
+
+@keyframes tf-route-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-route-transition {
+    animation: none;
+  }
+}
+
+.tf-contact-form-wrapper {
+  scroll-margin-top: 100px;
+}

@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { apiUrl } from "../lib/api";
 
 function GetQuote() {
@@ -350,9 +351,9 @@ function GetQuote() {
           with us first.
         </p>
 
-        <a href="/contact" className="tf-quote-contact-link">
+        <Link to="/contact#contact-form" className="tf-quote-contact-link">
           Contact TearFlow <span>↗</span>
-        </a>
+        </Link>
       </section>
     </main>
   );

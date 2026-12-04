@@ -132,7 +132,7 @@ function Contact() {
           </div>
         </div>
 
-        <div className="tf-contact-form-wrapper">
+        <div className="tf-contact-form-wrapper" id="contact-form">
           <div className="tf-contact-form-heading">
             <span>01 / SEND A MESSAGE</span>
             <h2>Tell us about your idea.</h2>
