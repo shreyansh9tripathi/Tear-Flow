@@ -30,9 +30,15 @@ function readHiddenPassword(prompt) {
         }
 
         if (character === "\u0008" || character === "\u007f") {
-          password = password.slice(0, -1);
+          const characters = Array.from(password);
+          if (characters.length) {
+            characters.pop();
+            password = characters.join("");
+            process.stdout.write("\b \b");
+          }
         } else if (character >= " ") {
           password += character;
+          process.stdout.write("*");
         }
       }
     };

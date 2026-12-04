@@ -17,7 +17,7 @@ import Blog from "./pages/Blog";
 import BlogDetails from "./pages/BlogDetails";
 import ProjectDetails from "./pages/ProjectDetails";
 import AdminDashboard from "./pages/admin/AdminDashboard";
-import AdminLogin from "./pages/admin/AdminLogin";
+import AdminLogin from "./pages/admin/adminLogin";
 import AddClient from "./pages/admin/AddClient";
 
 

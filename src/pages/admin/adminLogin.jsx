@@ -54,6 +54,7 @@ export default function AdminLogin() {
         <input
           type="text"
           placeholder="Email or Username"
+          autoComplete="username"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
@@ -62,6 +63,7 @@ export default function AdminLogin() {
         <input
           type="password"
           placeholder="Password"
+          autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
