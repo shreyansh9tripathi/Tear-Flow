@@ -57,17 +57,33 @@ const prompt = createInterface({
 });
 
 try {
-  const username = (await prompt.question("Admin username: ")).trim();
-  const email = (await prompt.question("Admin email: ")).trim().toLowerCase();
+  const resetPassword = process.argv.includes("--reset");
+  let username;
+  let email;
+  let identifier;
+
+  if (resetPassword) {
+    identifier = (await prompt.question("Admin email or username: ")).trim();
+  } else {
+    username = (await prompt.question("Admin username: ")).trim();
+    email = (await prompt.question("Admin email: ")).trim().toLowerCase();
+  }
+
   prompt.close();
   const password = await readHiddenPassword("Admin password (minimum 12 characters): ");
 
-  if (!/^[a-zA-Z0-9._-]{3,80}$/.test(username)) {
-    throw new Error("Username must be 3-80 characters (letters, numbers, dot, underscore or hyphen)");
-  }
+  if (resetPassword) {
+    if (!identifier || identifier.length > 255) {
+      throw new Error("Enter the admin email or username");
+    }
+  } else {
+    if (!/^[a-zA-Z0-9._-]{3,80}$/.test(username)) {
+      throw new Error("Username must be 3-80 characters (letters, numbers, dot, underscore or hyphen)");
+    }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255) {
-    throw new Error("Enter a valid email address (maximum 255 characters)");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255) {
+      throw new Error("Enter a valid email address (maximum 255 characters)");
+    }
   }
 
   if (password.length < 12 || Buffer.byteLength(password, "utf8") > 72) {
@@ -75,12 +91,33 @@ try {
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
-  await pool.query(
-    `INSERT INTO admin_users (username, email, password_hash)
-     VALUES ($1, $2, $3)`,
-    [username, email, passwordHash]
-  );
-  console.log("Admin account created");
+
+  if (resetPassword) {
+    const result = await pool.query(
+      `UPDATE admin_users
+       SET password_hash = $1
+       WHERE LOWER(email) = LOWER($2) OR LOWER(username) = LOWER($2)
+       RETURNING id`,
+      [passwordHash, identifier]
+    );
+
+    if (result.rowCount !== 1) {
+      throw new Error(
+        result.rowCount
+          ? "More than one admin matched; use a unique email address"
+          : "No admin account matched that email or username"
+      );
+    }
+
+    console.log("Admin password reset successfully");
+  } else {
+    await pool.query(
+      `INSERT INTO admin_users (username, email, password_hash)
+       VALUES ($1, $2, $3)`,
+      [username, email, passwordHash]
+    );
+    console.log("Admin account created");
+  }
 } catch (error) {
   console.error("Could not create admin:", error.message);
   process.exitCode = 1;

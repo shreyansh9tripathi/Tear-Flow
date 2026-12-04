@@ -20,7 +20,9 @@
    npm run dev
    ```
 
-   `admin:create` asks for a username, email, and a password (12-72 characters); password input is hidden. Skip it if an admin account already exists.
+   `admin:create` asks for a username, email, and a password (12-72 characters); password input is masked. Skip it if an admin account already exists.
+
+   If you already have an admin account but forgot its password, run `npm run admin:reset-password`. Enter the account email/username and a new password when prompted.
 
 5. In the repository root, copy `.env.example` to `.env.local` and set `VITE_API_URL` to the backend URL.
 
