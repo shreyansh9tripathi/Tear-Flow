@@ -28,6 +28,12 @@
 
 The admin login is at `/admin/login`. Once signed in, open **Enquiries** to view contact messages and quote requests, or **Add Client** to save onboarding and consent details. Enquiry and client administration require an admin JWT; public contact and quote forms remain available.
 
+Admins can update an enquiry status with
+`PATCH /api/admin/inquiries/:type/:id`, using `type` `quote` or `contact` and a JSON
+body such as `{"status":"contacted"}`. Status is free-form text up to 50 characters.
+The response includes the updated enquiry status. The endpoint requires an admin
+Bearer token.
+
 ## Database tables
 
 `001_initial_schema.sql` creates:
@@ -45,6 +51,8 @@ The Contact API writes to the existing PostgreSQL `contacts` table (name, email,
 
 Run the migrations in order with `npm run db:migrate`, or execute the SQL files in the same order in PostgreSQL Query Tool.
 The consent form submits to `POST /api/clients`. This admin-only endpoint saves consent details and the signed-file metadata; the uploaded file stays in the backend's private upload directory.
+
+`003_enquiry_status.sql` adds a `status` column to quote and contact enquiries, defaulting existing and new records to `new`.
 
 ## Deployment
 

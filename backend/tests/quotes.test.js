@@ -73,6 +73,19 @@ async function getApi(path, token) {
   return { status: response.status, body: await response.json() };
 }
 
+async function patchApi(path, token, body) {
+  const response = await fetch(`${baseUrl.replace("/api/quotes", "")}${path}`, {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+
+  return { status: response.status, body: await response.json() };
+}
+
 test("saves a valid quote and trims text fields", async () => {
   let queryValues;
   pool.query = async (_query, values) => {
@@ -278,4 +291,95 @@ test("returns quote and contact enquiries together to an admin", async () => {
   assert.equal(result.status, 200);
   assert.deepEqual(result.body.inquiries, rows);
   assert.equal(result.body.pagination.total, 2);
+});
+
+test("updates quote and contact enquiry statuses for an admin", async () => {
+  const updates = [];
+  pool.query = async (query, values) => {
+    updates.push({ query, values });
+    return { rows: [{ id: values[1], status: values[0] }] };
+  };
+
+  const token = createAdminToken({ id: 1, username: "admin" });
+  const quote = await patchApi("/api/admin/inquiries/quote/12", token, {
+    status: "  awaiting customer  ",
+  });
+  const contact = await patchApi("/api/admin/inquiries/contact/13", token, {
+    status: "resolved",
+  });
+
+  assert.equal(quote.status, 200);
+  assert.deepEqual(quote.body.enquiry, {
+    id: 12,
+    type: "quote",
+    status: "awaiting customer",
+  });
+  assert.equal(contact.status, 200);
+  assert.deepEqual(contact.body.enquiry, {
+    id: 13,
+    type: "contact",
+    status: "resolved",
+  });
+  assert.match(updates[0].query, /UPDATE quote_requests/);
+  assert.match(updates[1].query, /UPDATE contacts/);
+  assert.deepEqual(updates.map(({ values }) => values), [
+    ["awaiting customer", 12],
+    ["resolved", 13],
+  ]);
+});
+
+test("validates enquiry status updates and requires an admin token", async () => {
+  const token = createAdminToken({ id: 1, username: "admin" });
+
+  const unauthorized = await fetch(
+    `${baseUrl.replace("/api/quotes", "")}/api/admin/inquiries/quote/12`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: "resolved" }),
+    }
+  );
+  assert.equal(unauthorized.status, 401);
+
+  const blankStatus = await patchApi(
+    "/api/admin/inquiries/quote/12",
+    token,
+    { status: "  " }
+  );
+  assert.equal(blankStatus.status, 400);
+
+  const oversizedStatus = await patchApi(
+    "/api/admin/inquiries/quote/12",
+    token,
+    { status: "x".repeat(51) }
+  );
+  assert.equal(oversizedStatus.status, 400);
+
+  const unsupportedType = await patchApi(
+    "/api/admin/inquiries/other/12",
+    token,
+    { status: "resolved" }
+  );
+  assert.equal(unsupportedType.status, 400);
+
+  const invalidId = await patchApi(
+    "/api/admin/inquiries/contact/0",
+    token,
+    { status: "resolved" }
+  );
+  assert.equal(invalidId.status, 400);
+});
+
+test("returns 404 when an enquiry status target does not exist", async () => {
+  pool.query = async () => ({ rows: [] });
+  const token = createAdminToken({ id: 1, username: "admin" });
+
+  const result = await patchApi(
+    "/api/admin/inquiries/quote/999",
+    token,
+    { status: "resolved" }
+  );
+
+  assert.equal(result.status, 404);
+  assert.deepEqual(result.body, { message: "Enquiry not found" });
 });

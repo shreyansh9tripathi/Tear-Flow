@@ -16,6 +16,10 @@ const loginLimiter = rateLimit({
 });
 
 const maxPageSize = 100;
+const enquiryTables = {
+  quote: "quote_requests",
+  contact: "contacts",
+};
 
 router.post("/login", loginLimiter, async (req, res) => {
   try {
@@ -114,12 +118,12 @@ router.get("/inquiries", requireAdmin, async (req, res) => {
       pool.query(
         `SELECT id, 'quote'::text AS type, name, email, company,
                 project_type, NULL::varchar AS subject, budget, timeline,
-                details, created_at
+                details, status, created_at
          FROM quote_requests
          UNION ALL
          SELECT id, 'contact'::text AS type, name, email, NULL::varchar AS company,
                 NULL::varchar AS project_type, subject, NULL::varchar AS budget,
-                NULL::varchar AS timeline, message AS details, created_at
+                NULL::varchar AS timeline, message AS details, status, created_at
          FROM contacts
          ORDER BY created_at DESC, type, id DESC
          LIMIT $1 OFFSET $2`,
@@ -149,6 +153,62 @@ router.get("/inquiries", requireAdmin, async (req, res) => {
       message: error.message,
     });
     return res.status(503).json({ message: "Could not load enquiries" });
+  }
+});
+
+router.patch("/inquiries/:type/:id", requireAdmin, async (req, res) => {
+  const table = Object.hasOwn(enquiryTables, req.params.type)
+    ? enquiryTables[req.params.type]
+    : null;
+  const id = Number(req.params.id);
+  const status = req.body?.status;
+
+  if (!table) {
+    return res.status(400).json({ message: "Type must be quote or contact" });
+  }
+
+  if (!Number.isSafeInteger(id) || id < 1 || id > 2_147_483_647) {
+    return res.status(400).json({ message: "Enquiry ID must be a positive integer" });
+  }
+
+  if (
+    typeof status !== "string" ||
+    !status.trim() ||
+    status.trim().length > 50
+  ) {
+    return res.status(400).json({
+      message: "Status is required and must be 50 characters or fewer",
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      `UPDATE ${table}
+       SET status = $1
+       WHERE id = $2
+       RETURNING id, status`,
+      [status.trim(), id]
+    );
+
+    if (!result.rows[0]) {
+      return res.status(404).json({ message: "Enquiry not found" });
+    }
+
+    res.set("Cache-Control", "no-store");
+    return res.json({
+      message: "Enquiry status updated",
+      enquiry: {
+        id: result.rows[0].id,
+        type: req.params.type,
+        status: result.rows[0].status,
+      },
+    });
+  } catch (error) {
+    console.error("Admin enquiry status update error:", {
+      code: error.code ?? "UNKNOWN",
+      message: error.message,
+    });
+    return res.status(503).json({ message: "Could not update enquiry status" });
   }
 });
 

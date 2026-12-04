@@ -7,6 +7,7 @@ function Contact() {
   const [form, setForm] = useState({
     name: "",
     email: "",
+    phone: "",
     subject: "",
     message: "",
   });
@@ -40,7 +41,7 @@ function Contact() {
       }
 
       setSubmitted(true);
-      setForm({ name: "", email: "", subject: "", message: "" });
+      setForm({ name: "", email: "", phone: "", subject: "", message: "" });
     } catch (submitError) {
       setError(submitError.message || "Could not connect to the server.");
     } finally {
@@ -167,6 +168,19 @@ function Contact() {
                 />
               </label>
             </div>
+
+            <label>
+              PHONE NUMBER (OPTIONAL)
+              <input
+                type="tel"
+                name="phone"
+                placeholder="Enter your phone number"
+                value={form.phone}
+                onChange={handleChange}
+                maxLength={20}
+                autoComplete="tel"
+              />
+            </label>
 
             <label>
               SUBJECT
