@@ -1,7 +1,9 @@
 import express from "express";
 import pool from "../db.js";
+import { requireAdmin } from "../middleware/requireAdmin.js";
 
 const router = express.Router();
+const maxPageSize = 100;
 
 const fieldLimits = {
   name: 150,
@@ -35,6 +37,54 @@ function readText(value, field, errors, { required = false } = {}) {
 
   return text;
 }
+
+router.get("/", requireAdmin, async (req, res) => {
+  const page = Number(req.query.page ?? 1);
+  const limit = Number(req.query.limit ?? 25);
+
+  if (
+    !Number.isInteger(page) ||
+    page < 1 ||
+    !Number.isInteger(limit) ||
+    limit < 1 ||
+    limit > maxPageSize
+  ) {
+    return res.status(400).json({
+      message: `Page must be a positive integer and limit must be between 1 and ${maxPageSize}`,
+    });
+  }
+
+  try {
+    const offset = (page - 1) * limit;
+    const [requests, count] = await Promise.all([
+      pool.query(
+        `SELECT id, name, email, company, project_type, budget, timeline, details, created_at
+         FROM quote_requests
+         ORDER BY created_at DESC, id DESC
+         LIMIT $1 OFFSET $2`,
+        [limit, offset]
+      ),
+      pool.query("SELECT COUNT(*)::int AS total FROM quote_requests"),
+    ]);
+
+    res.set("Cache-Control", "no-store");
+    return res.json({
+      requests: requests.rows,
+      pagination: {
+        page,
+        limit,
+        total: count.rows[0].total,
+        totalPages: Math.ceil(count.rows[0].total / limit),
+      },
+    });
+  } catch (error) {
+    console.error("Quote list error:", {
+      code: error.code ?? "UNKNOWN",
+      message: error.message,
+    });
+    return res.status(503).json({ message: "Could not load quote requests" });
+  }
+});
 
 router.post("/", async (req, res) => {
   if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {

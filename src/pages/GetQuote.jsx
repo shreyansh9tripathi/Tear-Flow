@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { apiUrl } from "../lib/api";
 
 function GetQuote() {
   const [form, setForm] = useState({
@@ -26,18 +27,15 @@ function GetQuote() {
     setSubmitted(false);
 
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/quotes",
-        {
+      const response = await fetch(apiUrl("/api/quotes"), {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify(form),
-        }
-      );
+      });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         throw new Error(

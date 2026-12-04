@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
 import { after, afterEach, before, test } from "node:test";
 import express from "express";
+import bcrypt from "bcryptjs";
 import pool from "../db.js";
+import adminRoutes from "../routes/admin.js";
+import contactRoutes from "../routes/contact.js";
 import quoteRoutes from "../routes/quotes.js";
+import { createAdminToken } from "../middleware/requireAdmin.js";
 
 const originalQuery = pool.query;
 let server;
@@ -12,6 +16,8 @@ before(async () => {
   const app = express();
   app.use(express.json({ limit: "16kb" }));
   app.use("/api/quotes", quoteRoutes);
+  app.use("/api/contact", contactRoutes);
+  app.use("/api/admin", adminRoutes);
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
     if (error.type === "entity.parse.failed") {
@@ -44,6 +50,24 @@ async function postQuote(body) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
+  });
+
+  return { status: response.status, body: await response.json() };
+}
+
+async function postContact(body) {
+  const response = await fetch(`${baseUrl.replace("/api/quotes", "")}/api/contact`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+  return { status: response.status, body: await response.json() };
+}
+
+async function getApi(path, token) {
+  const response = await fetch(`${baseUrl.replace("/api/quotes", "")}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
 
   return { status: response.status, body: await response.json() };
@@ -122,4 +146,132 @@ test("returns a generic server error when the database insert fails", async () =
   } finally {
     console.error = originalConsoleError;
   }
+});
+
+test("requires an admin token before returning stored quote requests", async () => {
+  const result = await getApi("/api/quotes");
+
+  assert.equal(result.status, 401);
+  assert.equal(result.body.message, "Admin login required");
+});
+
+test("returns paginated quote requests to an authenticated admin", async () => {
+  const request = {
+    id: 8,
+    name: "Test User",
+    email: "person@example.com",
+    company: null,
+    project_type: "Website",
+    budget: null,
+    timeline: null,
+    details: "Project details",
+    created_at: "2026-01-01T10:00:00.000Z",
+  };
+  pool.query = async (query) =>
+    query.includes("COUNT(*)")
+      ? { rows: [{ total: 1 }] }
+      : { rows: [request] };
+
+  const token = createAdminToken({ id: 1, username: "admin" });
+  const result = await getApi("/api/quotes?page=1&limit=25", token);
+
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.body.requests, [request]);
+  assert.deepEqual(result.body.pagination, {
+    page: 1,
+    limit: 25,
+    total: 1,
+    totalPages: 1,
+  });
+});
+
+test("rejects invalid quote-list pagination", async () => {
+  const token = createAdminToken({ id: 1, username: "admin" });
+  const result = await getApi("/api/quotes?page=0&limit=25", token);
+
+  assert.equal(result.status, 400);
+});
+
+test("authenticates admins using the stored password hash", async () => {
+  const passwordHash = await bcrypt.hash("correct-password", 4);
+  pool.query = async () => ({
+    rows: [
+      {
+        id: 1,
+        username: "admin",
+        email: "admin@example.com",
+        password_hash: passwordHash,
+      },
+    ],
+  });
+
+  const response = await fetch(`${baseUrl.replace("/api/quotes", "")}/api/admin/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: "ADMIN@example.com", password: "correct-password" }),
+  });
+  const result = await response.json();
+
+  assert.equal(response.status, 200);
+  assert.equal(result.admin.username, "admin");
+  assert.ok(result.token);
+
+  const session = await getApi("/api/admin/session", result.token);
+  assert.equal(session.status, 200);
+  assert.equal(session.body.authenticated, true);
+});
+
+test("saves a validated public contact message", async () => {
+  let insertedValues;
+  pool.query = async (_query, values) => {
+    insertedValues = values;
+    return { rows: [{ id: 12 }] };
+  };
+
+  const result = await postContact({
+    name: "  Contact User ",
+    email: " person@example.com ",
+    subject: " Website enquiry ",
+    message: " Hello TearFlow ",
+  });
+
+  assert.equal(result.status, 201);
+  assert.deepEqual(result.body, { message: "Message received", id: 12 });
+  assert.deepEqual(insertedValues, [
+    "Contact User",
+    "person@example.com",
+    "Website enquiry",
+    "Hello TearFlow",
+  ]);
+});
+
+test("rejects invalid public contact messages", async () => {
+  const result = await postContact({
+    name: "",
+    email: "not-an-email",
+    subject: "Help",
+    message: "Message",
+  });
+
+  assert.equal(result.status, 400);
+  assert.equal(result.body.errors.name, "Required");
+  assert.equal(result.body.errors.email, "Must be a valid email address");
+});
+
+test("returns quote and contact enquiries together to an admin", async () => {
+  const rows = [
+    { id: 5, type: "contact", name: "Contact User" },
+    { id: 4, type: "quote", name: "Quote User" },
+  ];
+  pool.query = async (query) =>
+    query.includes("SELECT (")
+      ? { rows: [{ total: 2 }] }
+      : { rows };
+
+  const token = createAdminToken({ id: 1, username: "admin" });
+  const result = await getApi("/api/admin/inquiries?page=1&limit=25", token);
+
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.body.inquiries, rows);
+  assert.equal(result.body.pagination.total, 2);
 });

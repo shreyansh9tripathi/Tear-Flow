@@ -1,0 +1,84 @@
+import bcrypt from "bcryptjs";
+import { createInterface } from "node:readline/promises";
+import pool from "../db.js";
+
+function readHiddenPassword(prompt) {
+  if (!process.stdin.isTTY || typeof process.stdin.setRawMode !== "function") {
+    throw new Error("Run this command in an interactive terminal to enter the password safely");
+  }
+
+  return new Promise((resolve, reject) => {
+    let password = "";
+    const stdin = process.stdin;
+    const onData = (chunk) => {
+      for (const character of chunk) {
+        if (character === "\u0003") {
+          stdin.setRawMode(false);
+          stdin.pause();
+          stdin.off("data", onData);
+          reject(new Error("Admin setup cancelled"));
+          return;
+        }
+
+        if (character === "\r" || character === "\n") {
+          stdin.setRawMode(false);
+          stdin.pause();
+          stdin.off("data", onData);
+          process.stdout.write("\n");
+          resolve(password);
+          return;
+        }
+
+        if (character === "\u0008" || character === "\u007f") {
+          password = password.slice(0, -1);
+        } else if (character >= " ") {
+          password += character;
+        }
+      }
+    };
+
+    process.stdout.write(prompt);
+    stdin.setEncoding("utf8");
+    stdin.setRawMode(true);
+    stdin.resume();
+    stdin.on("data", onData);
+  });
+}
+
+const prompt = createInterface({
+  input: process.stdin,
+  output: process.stdout,
+});
+
+try {
+  const username = (await prompt.question("Admin username: ")).trim();
+  const email = (await prompt.question("Admin email: ")).trim().toLowerCase();
+  prompt.close();
+  const password = await readHiddenPassword("Admin password (minimum 12 characters): ");
+
+  if (!/^[a-zA-Z0-9._-]{3,80}$/.test(username)) {
+    throw new Error("Username must be 3-80 characters (letters, numbers, dot, underscore or hyphen)");
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 255) {
+    throw new Error("Enter a valid email address (maximum 255 characters)");
+  }
+
+  if (password.length < 12 || Buffer.byteLength(password, "utf8") > 72) {
+    throw new Error("Password must be between 12 and 72 characters");
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+  await pool.query(
+    `INSERT INTO admin_users (username, email, password_hash)
+     VALUES ($1, $2, $3)`,
+    [username, email, passwordHash]
+  );
+  console.log("Admin account created");
+} catch (error) {
+  console.error("Could not create admin:", error.message);
+  process.exitCode = 1;
+} finally {
+  prompt.close();
+  await pool.end();
+}
