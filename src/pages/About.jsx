@@ -174,33 +174,45 @@ function About() {
           <div className="tf-workspace-glow"></div>
         </div>
 
-        <div className="tf-about-intro-text">
-          <span className="tf-section-label">OUR STORY</span>
+       
+<div className="tf-about-intro-text">
+  <span className="tf-section-label">OUR STORY</span>
 
-          <h2>
-            We believe in
-            <br />
-            <span className="tf-gradient-text">
-              building with purpose.
-            </span>
-          </h2>
+  <h2>
+    It started with
+    <br />
+    <span className="tf-gradient-text">
+      observation.
+    </span>
+    <br />
+    It grew into an idea.
+  </h2>
 
-          <p>
-            Technology is more than just code. It is about
-            solving problems, simplifying work and creating
-            experiences that make a difference.
-          </p>
+  <p>
+    We are four students who started noticing everyday
+    problems around us. Our journey began with observing
+    challenges within our college, where we saw how better
+    technology could make everyday processes simpler.
+  </p>
 
-          <p>
-            TearFlow brings development, design and automation
-            together to explore better ways of doing things.
-            Our focus is on meaningful ideas and thoughtful execution.
-          </p>
+  <p>
+    Our observations didn't stop there. We noticed similar
+    difficulties in restaurants and other businesses.
+    That's when we started thinking about using our
+    technical knowledge to solve real-world problems.
+  </p>
 
-          <Link to="/process" className="tf-text-link">
-            Discover Our Process <span>↗</span>
-          </Link>
-        </div>
+  <p>
+    That simple thought became the foundation of TearFlow.
+    Today, we bring our ideas and different skills together
+    to build practical digital solutions.
+  </p>
+
+  <Link to="/process" className="tf-text-link">
+    Discover Our Process <span>↗</span>
+  </Link>
+</div>
+
 
       </section>
 
@@ -238,6 +250,90 @@ function About() {
           ))}
         </div>
       </section>
+
+
+{/* THE MEANING BEHIND TEARFLOW */}
+<section className="tf-tearflow-meaning">
+  <div className="tf-about-section-heading">
+    <span className="tf-section-label">THE MEANING BEHIND OUR NAME</span>
+
+    <h2>
+      Why <span className="tf-gradient-text">TearFlow?</span>
+    </h2>
+
+    <p>
+      Every tear has a story. Some come from sadness,
+      while others come from happiness.
+    </p>
+  </div>
+
+  <div className="tf-meaning-grid">
+    <article className="tf-meaning-card">
+      <span className="tf-meaning-symbol">01</span>
+      <h3>Tears of Sadness</h3>
+      <p>
+        Problems, struggles and everyday challenges
+        that people and businesses face.
+      </p>
+    </article>
+
+    <article className="tf-meaning-card tf-meaning-highlight">
+      <span className="tf-meaning-symbol">02</span>
+      <h3>Tears of Happiness</h3>
+      <p>
+        Relief, satisfaction and happiness that come
+        from solving those problems.
+      </p>
+    </article>
+  </div>
+
+  <div className="tf-meaning-footer">
+    <h3>
+      From Problems to Possibilities.
+    </h3>
+    <p>
+      We want to turn tears of sadness into tears of
+      happiness through technology and innovation.
+    </p>
+    <span className="tf-gradient-text">
+      That's the philosophy of TearFlow.
+    </span>
+  </div>
+</section>
+
+{/* OUR TEAM */}
+<section className="tf-about-team">
+  <div className="tf-about-section-heading">
+    <span className="tf-section-label">THE PEOPLE BEHIND TEARFLOW</span>
+    <h2>
+      Four minds.
+      <br />
+      <span className="tf-gradient-text">One vision.</span>
+    </h2>
+    <p>
+      Different perspectives, shared ambition and a common
+      passion for solving real-world problems.
+    </p>
+  </div>
+
+  <div className="tf-team-grid">
+    {[
+      "Shreyansh Tripathi",
+      "Surbhi Singh",
+      "Shyam Singh",
+      "Sobha Singh",
+    ].map((member, index) => (
+      <article className="tf-team-card" key={member}>
+        <span className="tf-team-number">
+          0{index + 1}
+        </span>
+        <h3>{member}</h3>
+        <p>Team TearFlow</p>
+      </article>
+    ))}
+  </div>
+</section>
+
 
       {/* MISSION AND VISION */}
       <section className="tf-about-values">

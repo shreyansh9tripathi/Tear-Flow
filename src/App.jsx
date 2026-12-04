@@ -17,6 +17,9 @@ import Blog from "./pages/Blog";
 import BlogDetails from "./pages/BlogDetails";
 import ProjectDetails from "./pages/ProjectDetails";
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminLogin from "./pages/admin/AdminLogin";
+import AddClient from "./pages/admin/AddClient";
+
 
 function NotFound() {
   return (
@@ -47,6 +50,8 @@ function App() {
         <Route path="/projects/:slug" element={<ProjectDetails />} />
         <Route path="/admin" element={<AdminDashboard />} />
         <Route path="*" element={<NotFound />} />
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin/clients/add" element={<AddClient />} />
       </Routes>
 
       <Footer />

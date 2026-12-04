@@ -10,7 +10,8 @@ const navItems = [
   ["Process", "/process"],
   ["Blog", "/blog"],
   ["FAQ", "/faq"],
-  ["Contact", "/contact"]
+  ["Contact", "/contact"],
+["Admin Portal", "/admin/login"]
 ];
 
 function Navbar() {
