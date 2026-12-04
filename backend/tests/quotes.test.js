@@ -279,4 +279,3 @@ test("returns quote and contact enquiries together to an admin", async () => {
   assert.deepEqual(result.body.inquiries, rows);
   assert.equal(result.body.pagination.total, 2);
 });
-
