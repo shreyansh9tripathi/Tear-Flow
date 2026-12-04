@@ -1,34 +1,96 @@
 
 import { useState } from "react";
+import { apiUrl } from "../../lib/api";
 
 function AddClient() {
   const [hardCopy, setHardCopy] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-  const handleSubmit = (e) => {
+  async function handleSubmit(e) {
     e.preventDefault();
 
-    alert("Form ready. Database connection will be added through backend API.");
-  };
+    setLoading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const token = sessionStorage.getItem("adminToken");
+
+      if (!token) {
+        throw new Error("Please login as admin first.");
+      }
+
+      const formElement = e.currentTarget;
+      const formData = new FormData(formElement);
+
+      formData.set(
+        "consentPrivacy",
+        String(formElement.elements.consentPrivacy.checked)
+      );
+
+      formData.set(
+        "consentCommunication",
+        String(formElement.elements.consentCommunication.checked)
+      );
+
+      formData.set(
+        "informationConfirmed",
+        String(formElement.elements.informationConfirmed.checked)
+      );
+
+      if (!hardCopy) {
+        throw new Error("Please upload signed hard copy.");
+      }
+
+      const response = await fetch(apiUrl("/api/clients"), {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data.message || "Client save failed");
+      }
+
+      setSuccess(
+        `Client saved successfully! Client ID: ${data.clientId}`
+      );
+
+      formElement.reset();
+      setHardCopy(null);
+
+    } catch (err) {
+      setError(err.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
     <main
-  style={{
-    minHeight: "100vh",
-    width: "100%",
-    display: "flex",
-    justifyContent: "center",
-    padding: "50px 20px",
-    boxSizing: "border-box",
-    background: "#121115"
-  }}
->
+      style={{
+        minHeight: "100vh",
+        width: "100%",
+        display: "flex",
+        justifyContent: "center",
+        padding: "50px 20px",
+        boxSizing: "border-box",
+        background: "#121115"
+      }}
+    >
       <div
-  style={{
-    width: "100%",
-    maxWidth: "900px",
-    margin: "0 auto"
-  }}
->
+        style={{
+          width: "100%",
+          maxWidth: "900px",
+          margin: "0 auto"
+        }}
+      >
         <div className="tf-admin-section-intro">
           <span className="tf-admin-eyebrow">CLIENT MANAGEMENT</span>
           <h2>Add <span>new client.</span></h2>
@@ -36,6 +98,14 @@ function AddClient() {
         </div>
 
         <form className="tf-admin-panel" onSubmit={handleSubmit}>
+
+          {error && (
+            <p style={{ color: "#ff5555" }} role="alert">{error}</p>
+          )}
+
+          {success && (
+            <p style={{ color: "#4ade80" }}>{success}</p>
+          )}
 
           {/* SECTION 1 */}
           <section>
@@ -128,31 +198,55 @@ function AddClient() {
             <h3>Section 4 — Consent & Declaration</h3>
 
             <label>
-              <input type="checkbox" required />
+              <input
+                type="checkbox"
+                name="consentPrivacy"
+                required
+              />
               I consent to the collection and processing of my personal
               data as per the Data Privacy Notice above.
             </label>
 
             <label>
-              <input type="checkbox" required />
+              <input
+                type="checkbox"
+                name="consentCommunication"
+                required
+              />
               I consent to receive service-related communications via
               WhatsApp/Email/Phone.
             </label>
 
             <label>
-              <input type="checkbox" required />
+              <input
+                type="checkbox"
+                name="informationConfirmed"
+                required
+              />
               I confirm that the information provided is true, accurate,
               and complete to the best of my knowledge.
             </label>
 
             <label>Digital Signature (Type Full Name)</label>
-            <input type="text" name="digitalSignature" required />
+            <input
+              type="text"
+              name="digitalSignature"
+              required
+            />
 
             <label>Date & Time</label>
-            <input type="datetime-local" name="dateTime" required />
+            <input
+              type="datetime-local"
+              name="dateTime"
+              required
+            />
 
             <label>Full Name</label>
-            <input type="text" name="fullName" required />
+            <input
+              type="text"
+              name="fullName"
+              required
+            />
           </section>
 
           <hr />
@@ -167,8 +261,9 @@ function AddClient() {
 
             <input
               type="file"
+              name="hardCopy"
               accept="image/jpeg,image/png,application/pdf"
-              onChange={(e) => setHardCopy(e.target.files[0])}
+              onChange={(e) => setHardCopy(e.target.files[0] || null)}
               required
             />
 
@@ -191,8 +286,12 @@ function AddClient() {
             <input type="text" name="officeSignature" />
           </section>
 
-          <button type="submit" className="tf-admin-primary-btn">
-            Save Client
+          <button
+            type="submit"
+            className="tf-admin-primary-btn"
+            disabled={loading}
+          >
+            {loading ? "Saving Client..." : "Save Client"}
           </button>
 
         </form>

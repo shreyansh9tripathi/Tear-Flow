@@ -1,5 +1,6 @@
 
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useEffect } from "react";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 
 import Navbar from "./components/common/Navbar";
 import Footer from "./components/common/Footer";
@@ -17,7 +18,7 @@ import Blog from "./pages/Blog";
 import BlogDetails from "./pages/BlogDetails";
 import ProjectDetails from "./pages/ProjectDetails";
 import AdminDashboard from "./pages/admin/AdminDashboard";
-import AdminLogin from "./pages/admin/AdminLogin";
+import AdminLogin from "./pages/admin/adminLogin";
 import AddClient from "./pages/admin/AddClient";
 
 
@@ -30,11 +31,43 @@ function NotFound() {
   );
 }
 
-function App() {
-  return (
-    <BrowserRouter>
-      <Navbar />
+function AppRoutes() {
+  const location = useLocation();
 
+  useEffect(() => {
+    const targetId = location.hash
+      ? location.hash.slice(1)
+      : location.pathname === "/contact"
+        ? "contact-form"
+        : "";
+
+    const frame = window.requestAnimationFrame(() => {
+      const target = targetId ? document.getElementById(targetId) : null;
+      const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth";
+
+      if (target) {
+        target.scrollIntoView({
+          behavior,
+          block: "start",
+        });
+      } else {
+        window.scrollTo({
+          top: 0,
+          behavior,
+        });
+      }
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.pathname, location.hash]);
+
+  return (
+    <div
+      key={`${location.pathname}${location.search}${location.hash}`}
+      className="tf-route-transition"
+    >
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
@@ -53,7 +86,15 @@ function App() {
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin/clients/add" element={<AddClient />} />
       </Routes>
+    </div>
+  );
+}
 
+function App() {
+  return (
+    <BrowserRouter>
+      <Navbar />
+      <AppRoutes />
       <Footer />
     </BrowserRouter>
   );

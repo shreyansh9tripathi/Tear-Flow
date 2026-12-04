@@ -1,118 +1,78 @@
 
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { apiUrl } from "../../lib/api";
 
-function AdminLogin() {
+export default function AdminLogin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    alert("Backend login is not connected yet.");
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await fetch(apiUrl("/api/admin/login"), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username: email,
+          password,
+        }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data.message || "Login failed");
+      }
+
+      sessionStorage.setItem("adminToken", data.token);
+      sessionStorage.setItem("adminUser", JSON.stringify(data.admin));
+
+      navigate("/admin", { replace: true });
+    } catch (err) {
+      setError(err.message || "Backend se connection nahi ho paaya.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <main
-      style={{
-        minHeight: "calc(100vh - 56px)",
-        width: "100%",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        padding: "30px 20px",
-        boxSizing: "border-box",
-        background: "#121115",
-      }}
-    >
-      <div style={{ width: "100%", maxWidth: "430px" }}>
-        <div style={{ textAlign: "center", marginBottom: "28px" }}>
-          <span
-            style={{
-              color: "#c6a5ff",
-              fontSize: "11px",
-              letterSpacing: "3px",
-            }}
-          >
-            TEARFLOW ADMIN
-          </span>
+    <div className="admin-login">
+      <form onSubmit={handleLogin}>
+        <h2>Admin Login</h2>
 
-          <h2 style={{ color: "#fff", fontSize: "42px", margin: "15px 0" }}>
-            Admin <span style={{ color: "#b58aff" }}>Login.</span>
-          </h2>
+        {error && <p style={{ color: "red" }}>{error}</p>}
 
-          <p style={{ color: "#aaa" }}>
-            Login to access your private workspace.
-          </p>
-        </div>
+        <input
+          type="text"
+          placeholder="Email or Username"
+          autoComplete="username"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
 
-        <form
-          onSubmit={handleLogin}
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "14px",
-            padding: "30px",
-            background: "#1b1821",
-            border: "1px solid #ffffff20",
-            borderRadius: "16px",
-            boxSizing: "border-box",
-          }}
-        >
-          <label style={{ color: "#fff" }}>Email Address</label>
+        <input
+          type="password"
+          placeholder="Password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
 
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Enter admin email"
-            required
-            style={{
-              padding: "14px",
-              borderRadius: "10px",
-              background: "#121115",
-              border: "1px solid #ffffff30",
-              color: "#fff",
-              fontSize: "15px",
-            }}
-          />
-
-          <label style={{ color: "#fff" }}>Password</label>
-
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter password"
-            required
-            style={{
-              padding: "14px",
-              borderRadius: "10px",
-              background: "#121115",
-              border: "1px solid #ffffff30",
-              color: "#fff",
-              fontSize: "15px",
-            }}
-          />
-
-          <button
-            type="submit"
-            style={{
-              marginTop: "10px",
-              padding: "14px",
-              border: "none",
-              borderRadius: "10px",
-              background: "#a77bea",
-              color: "#fff",
-              fontSize: "15px",
-              fontWeight: "600",
-              cursor: "pointer",
-            }}
-          >
-            Login to Dashboard
-          </button>
-        </form>
-      </div>
-    </main>
+        <button type="submit" disabled={loading}>
+          {loading ? "Logging in..." : "Login"}
+        </button>
+      </form>
+    </div>
   );
 }
-
-export default AdminLogin;

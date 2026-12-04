@@ -1,34 +1,52 @@
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { apiUrl } from "../lib/api";
 
 function Contact() {
   const [form, setForm] = useState({
     name: "",
     email: "",
+    phone: "",
     subject: "",
     message: "",
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
     setSubmitted(false);
+    setError("");
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    setLoading(true);
+    setSubmitted(false);
+    setError("");
 
-    const mailSubject = encodeURIComponent(form.subject || "Project Inquiry");
-    const mailBody = encodeURIComponent(
-      `Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`
-    );
+    try {
+      const response = await fetch(apiUrl("/api/contact"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await response.json().catch(() => ({}));
 
-    window.location.href =
-      `mailto:team.tearflow@gmail.com?subject=${mailSubject}&body=${mailBody}`;
+      if (!response.ok) {
+        throw new Error(data.message || "Could not send your message");
+      }
 
-    setSubmitted(true);
+      setSubmitted(true);
+      setForm({ name: "", email: "", phone: "", subject: "", message: "" });
+    } catch (submitError) {
+      setError(submitError.message || "Could not connect to the server.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -115,7 +133,7 @@ function Contact() {
           </div>
         </div>
 
-        <div className="tf-contact-form-wrapper">
+        <div className="tf-contact-form-wrapper" id="contact-form">
           <div className="tf-contact-form-heading">
             <span>01 / SEND A MESSAGE</span>
             <h2>Tell us about your idea.</h2>
@@ -132,6 +150,7 @@ function Contact() {
                   placeholder="Enter your name"
                   value={form.name}
                   onChange={handleChange}
+                  maxLength={150}
                   required
                 />
               </label>
@@ -144,10 +163,24 @@ function Contact() {
                   placeholder="you@example.com"
                   value={form.email}
                   onChange={handleChange}
+                  maxLength={255}
                   required
                 />
               </label>
             </div>
+
+            <label>
+              PHONE NUMBER (OPTIONAL)
+              <input
+                type="tel"
+                name="phone"
+                placeholder="Enter your phone number"
+                value={form.phone}
+                onChange={handleChange}
+                maxLength={20}
+                autoComplete="tel"
+              />
+            </label>
 
             <label>
               SUBJECT
@@ -157,6 +190,7 @@ function Contact() {
                 placeholder="What would you like to discuss?"
                 value={form.subject}
                 onChange={handleChange}
+                maxLength={200}
                 required
               />
             </label>
@@ -168,18 +202,20 @@ function Contact() {
                 placeholder="Tell us a little about your project, idea or requirements..."
                 value={form.message}
                 onChange={handleChange}
+                maxLength={10000}
                 required
               />
             </label>
 
-            <button type="submit" className="tf-contact-submit">
-              Send Message <span>↗</span>
+            <button type="submit" className="tf-contact-submit" disabled={loading}>
+              {loading ? "Sending…" : "Send Message"} <span>↗</span>
             </button>
+
+            {error && <p className="tf-contact-error" role="alert">{error}</p>}
 
             {submitted && (
               <p className="tf-contact-success">
-                Your email app should open with your message.
-                Please send it from there.
+                Your message was sent successfully. We’ll get back to you soon.
               </p>
             )}
 
