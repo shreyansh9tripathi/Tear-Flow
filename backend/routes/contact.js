@@ -35,7 +35,11 @@ router.post("/", submissionLimiter, async (req, res) => {
   const errors = {};
   const name = readRequiredText(req.body.name, "name", 150, errors);
   const email = readRequiredText(req.body.email, "email", 255, errors);
-  const subject = readRequiredText(req.body.subject, "subject", 200, errors);
+  const phone =
+    req.body.phone == null || req.body.phone === ""
+      ? null
+      : readRequiredText(req.body.phone, "phone", 20, errors);
+  const subject = readRequiredText(req.body.subject, "subject", 255, errors);
   const message = readRequiredText(req.body.message, "message", 10_000, errors);
 
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -51,10 +55,10 @@ router.post("/", submissionLimiter, async (req, res) => {
 
   try {
     const result = await pool.query(
-      `INSERT INTO contact_requests (name, email, subject, message)
-       VALUES ($1, $2, $3, $4)
+      `INSERT INTO contacts (name, email, phone, subject, message)
+       VALUES ($1, $2, $3, $4, $5)
        RETURNING id`,
-      [name, email, subject, message]
+      [name, email, phone, subject, message]
     );
 
     if (!result.rows[0]) {

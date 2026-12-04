@@ -222,8 +222,10 @@ test("authenticates admins using the stored password hash", async () => {
 });
 
 test("saves a validated public contact message", async () => {
+  let insertedQuery;
   let insertedValues;
-  pool.query = async (_query, values) => {
+  pool.query = async (query, values) => {
+    insertedQuery = query;
     insertedValues = values;
     return { rows: [{ id: 12 }] };
   };
@@ -237,9 +239,11 @@ test("saves a validated public contact message", async () => {
 
   assert.equal(result.status, 201);
   assert.deepEqual(result.body, { message: "Message received", id: 12 });
+  assert.match(insertedQuery, /INSERT INTO contacts/);
   assert.deepEqual(insertedValues, [
     "Contact User",
     "person@example.com",
+    null,
     "Website enquiry",
     "Hello TearFlow",
   ]);
@@ -275,3 +279,4 @@ test("returns quote and contact enquiries together to an admin", async () => {
   assert.deepEqual(result.body.inquiries, rows);
   assert.equal(result.body.pagination.total, 2);
 });
+

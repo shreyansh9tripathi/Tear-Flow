@@ -26,7 +26,25 @@
 
 5. In the repository root, copy `.env.example` to `.env.local` and set `VITE_API_URL` to the backend URL.
 
-The admin login is at `/admin/login`. Once signed in, open **Enquiries** to view contact messages and quote requests. Enquiry listing requires an admin JWT; public contact and quote forms remain available.
+The admin login is at `/admin/login`. Once signed in, open **Enquiries** to view contact messages and quote requests, or **Add Client** to save onboarding and consent details. Enquiry and client administration require an admin JWT; public contact and quote forms remain available.
+
+## Database tables
+
+`001_initial_schema.sql` creates:
+
+- `quote_requests` — submissions from **Get a Quote**.
+- `contact_requests` — legacy table retained by the initial migration; the Contact API no longer writes to it.
+- `admin_users` — admin usernames, emails and password hashes (never plain-text passwords).
+
+The Contact API writes to the existing PostgreSQL `contacts` table (name, email, optional phone, subject and message).
+
+`002_consent_tables.sql` creates:
+
+- `clients` — client onboarding details and consent/signature confirmations.
+- `client_documents` — metadata for the signed consent file. The file itself is kept in the backend's private upload directory.
+
+Run the migrations in order with `npm run db:migrate`, or execute the SQL files in the same order in PostgreSQL Query Tool.
+The consent form submits to `POST /api/clients`. This admin-only endpoint saves consent details and the signed-file metadata; the uploaded file stays in the backend's private upload directory.
 
 ## Deployment
 

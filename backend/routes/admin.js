@@ -120,7 +120,7 @@ router.get("/inquiries", requireAdmin, async (req, res) => {
          SELECT id, 'contact'::text AS type, name, email, NULL::varchar AS company,
                 NULL::varchar AS project_type, subject, NULL::varchar AS budget,
                 NULL::varchar AS timeline, message AS details, created_at
-         FROM contact_requests
+         FROM contacts
          ORDER BY created_at DESC, type, id DESC
          LIMIT $1 OFFSET $2`,
         [limit, offset]
@@ -128,7 +128,7 @@ router.get("/inquiries", requireAdmin, async (req, res) => {
       pool.query(
         `SELECT (
           (SELECT COUNT(*) FROM quote_requests) +
-          (SELECT COUNT(*) FROM contact_requests)
+          (SELECT COUNT(*) FROM contacts)
         )::int AS total`
       ),
     ]);
