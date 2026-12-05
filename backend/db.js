@@ -8,6 +8,7 @@ dotenv.config({ path: fileURLToPath(new URL("./.env", import.meta.url)) });
 
 const { Pool } = pg;
 
+
 const requiredSettings = [
   "DB_HOST",
   "DB_NAME",
@@ -42,10 +43,10 @@ const pool = new Pool({
 
   ssl: sslEnabled
     ? {
-        ca: readFileSync(
-          new URL("./ca.pem", import.meta.url),
-          "utf8"
-        ),
+       ca: process.env.DB_CA_CERT || readFileSync(
+  new URL("./ca.pem", import.meta.url),
+  "utf8"
+),
         rejectUnauthorized: true,
       }
     : false,
